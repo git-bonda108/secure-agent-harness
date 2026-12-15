@@ -137,6 +137,14 @@ class Harness:
     def session(self, agent_id: str) -> Session:
         return Session(self, agent_id)
 
+    @property
+    def policy(self) -> Policy:
+        return self._policy  # frozen dataclass: readable, not changeable
+
+    @property
+    def tool_names(self) -> list[str]:
+        return sorted(self._tools)
+
     # ------------------------------------------------------------------ call
 
     def call(self, session: Session, tool: str, args: dict) -> ToolResult:
