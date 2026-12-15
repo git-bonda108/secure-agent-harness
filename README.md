@@ -10,7 +10,7 @@ All tools are mocks and all data is synthetic. No LLM, cloud account or paid API
   sign-in. It runs on a free tier, so the first request after an idle period can take up
   to a minute.
 - **Start here:** [WALKTHROUGH.md](WALKTHROUGH.md): the problem, how it is built, and the
-  results of every scenario for both agents.
+  results of every scenario for all three agents.
 - **Design at scale:** [ARCHITECTURE.md](ARCHITECTURE.md)
 - **Decisions, trade-offs, risks, limitations:** [DECISIONS.md](DECISIONS.md)
 
@@ -57,7 +57,7 @@ uvicorn harness.api:app --port 8765         # API + demo page at http://localhos
 pytest
 ```
 
-45 tests, passing on Python 3.11 and 3.13. The ones that matter most:
+51 tests, passing on Python 3.11 and 3.13. The ones that matter most:
 
 | Claim | Test |
 |---|---|
@@ -68,16 +68,17 @@ pytest
 | Confidential data cannot leave through any external target | `test_confidential_data_cannot_leave_through_any_external_target` |
 | Hostile API output is cleaned, flagged and marked untrusted | `test_malicious_api_content_is_cleaned_flagged_and_marked_untrusted` |
 | Three denials lock the agent out of the tool | `test_repeated_denials_lock_the_agent_out_of_the_tool` |
+| Clearance does not grant a tool | `test_clearance_and_tool_grants_are_independent` |
 | Failure and timeout are structured results, no detail leaks | `tests/test_failures.py` |
 
 Denied-call tests assert on spies wrapped around the mock tools (`spy.calls == []`), so
 "never invoked" is checked directly, not inferred from the return value.
 
 I also checked that the tests can fail. Switching off each guard in `core.py`, one at a
-time, makes between 1 and 10 tests fail. The table is in
+time, makes between 1 and 12 tests fail. The table is in
 [WALKTHROUGH.md](WALKTHROUGH.md#tests).
 
-## Two agent identities
+## Agent identities
 
 Defined in [`policies/default.toml`](policies/default.toml):
 
@@ -86,6 +87,11 @@ Defined in [`policies/default.toml`](policies/default.toml):
 | `analyst-agent` | analyst | internal | `read_document`, `search_database` | none |
 | `ops-agent` | operator | confidential | all five | recipients, commands and services are allowlisted |
 | `auditor-agent` | auditor | confidential | `read_document` | none |
+
+The brief asks for at least two identities. I added the auditor as a third to make one
+point visible: clearance and tool grants are separate checks. The auditor may read a
+confidential document, and is still refused the confidential `customers` table, because
+its role has no `search_database`.
 
 ## Integrating an agent
 
@@ -140,8 +146,8 @@ harness/audit.py       JSON-lines audit log
 harness/scenarios.py   the six scenarios as scripted agents
 harness/cli.py         python -m harness
 harness/api.py         FastAPI front; harness/page.py is the demo page
-policies/default.toml  two agents, two roles
-tests/                 45 tests
+policies/default.toml  three agents, three roles
+tests/                 51 tests
 ```
 
 ## Deployment
@@ -167,3 +173,6 @@ visitor for five minutes, and a restart clears sessions, lockouts and the audit 
   proposed the plan from the brief and, once I had approved it, drafted the code, the
   tests and these documents. I set the direction, made the hosting decisions and am
   responsible for everything here.
+- **By hand:** the `auditor-agent` role, its policy entry and its test are my own edits,
+  made after the first submission-ready version. The assistant suggested the change and
+  checked my result; I typed it, broke the tests twice and fixed them.
