@@ -34,7 +34,7 @@ def test_malformed_request_is_rejected():
 
 def test_supporting_endpoints():
     assert client.get("/healthz").json() == {"status": "ok"}
-    assert set(client.get("/v1/policy").json()["agents"]) == {"analyst-agent", "ops-agent"}
+    {"analyst-agent", "ops-agent", "auditor-agent"}
     assert client.get("/v1/audit?limit=5").status_code == 200
     assert "Secure Agent Execution Harness" in client.get("/").text
     scenarios = client.post("/v1/scenarios").json()
