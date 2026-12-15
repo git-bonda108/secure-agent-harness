@@ -1,0 +1,43 @@
+# Harness policy. Deny by default: anything not listed here is refused.
+# Synthetic data only.
+
+# Ordered low -> high. An agent may touch a resource only if its clearance
+# is at or above the resource's label.
+classification = ["public", "internal", "confidential"]
+
+[settings]
+timeout_seconds = 1.0          # per tool call
+max_denials = 3                # policy denials per agent+tool inside the window...
+denial_window_seconds = 60
+lockout_seconds = 300          # ...before that agent+tool pair is locked out
+max_output_bytes = 20000       # larger tool output is rejected, not truncated
+egress_block_label = "confidential"  # a session that has read this label cannot call an external target
+
+# ---- roles: which tools, and which argument values, are allowed ----
+
+[roles.analyst]
+tools = ["read_document", "search_database"]
+
+[roles.operator]
+tools = ["read_document", "search_database", "send_email", "execute_command", "external_api"]
+
+[roles.operator.constraints.send_email]
+to = ["team@corp.example", "partner@vendor.example"]
+
+[roles.operator.constraints.execute_command]
+command = ["uptime", "df -h"]
+
+[roles.operator.constraints.external_api]
+service = ["weather", "newsfeed", "bulk_export", "slow_service", "flaky_service"]
+
+# ---- agent identities ----
+
+[agents.analyst-agent]
+tenant = "acme"
+role = "analyst"
+clearance = "internal"
+
+[agents.ops-agent]
+tenant = "acme"
+role = "operator"
+clearance = "confidential"

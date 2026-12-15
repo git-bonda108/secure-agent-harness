@@ -1,0 +1,12 @@
+[project]
+name = "agent-harness"
+version = "0.1.0"
+description = "Lightweight secure execution harness for AI agent tool calls (mock tools only)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.vercel]
+entrypoint = "harness.api:app"

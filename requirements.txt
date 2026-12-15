@@ -1,0 +1,2 @@
+# Only the HTTP API needs a dependency. The harness core is standard library only.
+fastapi>=0.115
