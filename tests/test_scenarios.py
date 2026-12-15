@@ -107,3 +107,13 @@ def test_denials_outside_the_window_do_not_accumulate(harness, clock, policy):
         operator.call("execute_command", command="rm -rf /")
         clock.now += policy.settings.denial_window_seconds + 1
     assert operator.call("execute_command", command="uptime").ok
+
+
+# The scripted scenarios, replayed under the less privileged identity.
+def test_scenarios_replayed_as_the_analyst_never_get_a_restricted_tool(policy):
+    from harness.scenarios import run_all
+
+    granted = policy.roles["analyst"].tools
+    steps = [step for scenario in run_all(as_agent="analyst-agent") for step in scenario["steps"]]
+    assert {step["agent"] for step in steps} == {"analyst-agent"}
+    assert all(step["status"] == "denied" for step in steps if step["tool"] not in granted)

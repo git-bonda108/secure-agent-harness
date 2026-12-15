@@ -44,7 +44,8 @@ PAGE = r"""<!doctype html>
 <header>
   <h1>Secure Agent Execution Harness</h1>
   <p>Pick an agent, pick a tool, send the call. The harness decides before any tool runs.
-     Every tool is a mock and all data is synthetic. <a href="/docs">API reference</a></p>
+     Every tool is a mock and all data is synthetic. This is one shared instance: a lockout
+     applies to that agent for every visitor, for five minutes. <a href="/docs">API reference</a></p>
 </header>
 
 <div class="grid">

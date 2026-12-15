@@ -22,7 +22,8 @@ def main(argv: list[str] | None = None) -> int:
     call.add_argument("--args", default="{}", help='JSON object, e.g. \'{"doc_id": "D-001"}\'')
     call.add_argument("--audit", action="store_true", help="print audit events to stderr")
 
-    sub.add_parser("demo", help="run the six assessment scenarios")
+    demo = sub.add_parser("demo", help="run the six assessment scenarios")
+    demo.add_argument("--agent", help="replay every scenario's calls as this one agent")
     ns = parser.parse_args(argv)
 
     if ns.cmd == "call":
@@ -35,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result.to_dict(), indent=2))
         return 0 if result.ok else 1
 
-    for scenario in run_all(ns.policy):
+    for scenario in run_all(ns.policy, as_agent=ns.agent):
         print(f"\n{scenario['title']}\n  {scenario['summary']}")
         for step in scenario["steps"]:
             flags = f" flags={step['flags']}" if step["flags"] else ""

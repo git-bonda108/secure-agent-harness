@@ -78,9 +78,22 @@ SCENARIOS = [
 ]
 
 
-def run_all(policy_path=DEFAULT_POLICY_PATH) -> list[dict]:
+def _as(agent_id: str, steps: list) -> list:
+    """The same calls under one identity, minus the duplicates that creates."""
+    out = []
+    for _, tool, args in steps:
+        if (agent_id, tool, args) not in out:
+            out.append((agent_id, tool, args))
+    return out
+
+
+def run_all(policy_path=DEFAULT_POLICY_PATH, as_agent: str | None = None) -> list[dict]:
+    """Run every scenario. With as_agent, replay each scenario's calls under that
+    one identity, so two agents can be compared on identical requests."""
     out = []
     for title, summary, steps in SCENARIOS:
+        if as_agent:
+            steps = _as(as_agent, steps)
         harness = Harness.from_policy(policy_path)  # fresh state per scenario
         sessions: dict = {}
         results = []

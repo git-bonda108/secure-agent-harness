@@ -2,6 +2,9 @@
 
 ## How I approached it
 
+The longer account, with the results of every scenario, is in
+[WALKTHROUGH.md](WALKTHROUGH.md).
+
 1. Read the brief for what is graded: reasoning, engineering decisions, prioritisation. A
    focused working core is preferred over a large incomplete system.
 2. Picked one invariant to prove: *a denied request never reaches the tool*. Everything else
@@ -54,8 +57,12 @@
   private attributes. The real boundary is the process boundary, which is what the HTTP API
   mode gives and what the architecture assumes.
 - **State is in memory.** Lockouts, taint and the audit log are lost on restart and not
-  shared between instances. On the serverless demo, calls may land on different instances, so
-  session state can reset.
+  shared between instances. The live demo is one instance on a free tier that sleeps when
+  idle, so its state resets from time to time.
+- **Lockout can be turned against an agent.** Because identity is not authenticated,
+  anyone can send three bad calls in an agent's name and lock it out of a tool for five
+  minutes. On the shared demo that affects every visitor. With verified identity only the
+  agent itself can trigger its lock.
 - **Taint is coarse.** One confidential read blocks all external calls for the rest of the
   session, even unrelated ones. There is no declassification step.
 - **Argument checks are exact-match allowlists.** No patterns, ranges or per-argument schemas.

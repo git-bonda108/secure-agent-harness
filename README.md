@@ -6,7 +6,11 @@ Unauthorised requests never reach the tool.
 
 All tools are mocks and all data is synthetic. No LLM, cloud account or paid API is used.
 
-- **Live demo:** https://secure-agent-harness-068a.azurewebsites.net (Azure App Service, free tier; the first request after idle can take up to a minute)
+- **Live demo:** https://secure-agent-harness-068a.azurewebsites.net. Open to anyone, no
+  sign-in. It runs on a free tier, so the first request after an idle period can take up
+  to a minute.
+- **Start here:** [WALKTHROUGH.md](WALKTHROUGH.md): the problem, how it is built, and the
+  results of every scenario for both agents.
 - **Design at scale:** [ARCHITECTURE.md](ARCHITECTURE.md)
 - **Decisions, trade-offs, risks, limitations:** [DECISIONS.md](DECISIONS.md)
 
@@ -38,6 +42,7 @@ pip install -r requirements-dev.txt
 
 ```bash
 python -m harness demo                      # the six scenarios, as a table
+python -m harness demo --agent ops-agent    # the same calls, all sent as one agent
 python -m harness call --agent analyst-agent --tool read_document --args '{"doc_id": "D-001"}'
 python -m harness call --agent analyst-agent --tool execute_command --args '{"command": "uptime"}' --audit
 python examples/integrate_agent.py          # how another team plugs in its own tools and policy
@@ -52,7 +57,7 @@ uvicorn harness.api:app --port 8765         # API + demo page at http://localhos
 pytest
 ```
 
-44 tests. The ones that matter most:
+45 tests, passing on Python 3.11 and 3.13. The ones that matter most:
 
 | Claim | Test |
 |---|---|
@@ -68,9 +73,9 @@ pytest
 Denied-call tests assert on spies wrapped around the mock tools (`spy.calls == []`), so
 "never invoked" is checked directly, not inferred from the return value.
 
-I also checked that the tests can fail: disabling each guard in `core.py` one at a time
-(tool grant, argument allowlist, clearance, taint, lockout, identity) makes between 1 and
-9 tests fail.
+I also checked that the tests can fail. Switching off each guard in `core.py`, one at a
+time, makes between 1 and 10 tests fail. The table is in
+[WALKTHROUGH.md](WALKTHROUGH.md#tests).
 
 ## Two agent identities
 
@@ -135,12 +140,29 @@ harness/scenarios.py   the six scenarios as scripted agents
 harness/cli.py         python -m harness
 harness/api.py         FastAPI front; harness/page.py is the demo page
 policies/default.toml  two agents, two roles
-tests/                 44 tests
+tests/                 45 tests
 ```
+
+## Deployment
+
+The live demo is the same `harness.api:app` on Azure App Service (Linux, Python 3.13, free
+tier, one instance), started with:
+
+```bash
+python -m uvicorn harness.api:app --host 0.0.0.0 --port 8000
+```
+
+It has no sign-in and no rate limit, and it serves mocks and synthetic data only. It is a
+single shared instance with state in memory: a lockout applies to that agent for every
+visitor for five minutes, and a restart clears sessions, lockouts and the audit tail.
 
 ## Time spent and AI assistance
 
-- **Time spent:** to be added before submission.
-- **AI assistance:** built with an AI coding assistant, which drafted the plan, the code,
-  the tests and these documents under my direction. Exact statement to be added before
-  submission.
+- **Time spent:** about four and a half hours from starting on the brief to a deployed
+  app, in one evening, plus a documentation pass afterwards. That is over the 2 to 3 hour
+  budget. Core, tests and documents took about an hour and a half; the rest went on
+  hosting.
+- **AI assistance:** yes, and heavily. I worked with an AI coding assistant throughout. It
+  proposed the plan from the brief and, once I had approved it, drafted the code, the
+  tests and these documents. I set the direction, made the hosting decisions and am
+  responsible for everything here.
