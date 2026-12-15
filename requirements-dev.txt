@@ -1,4 +1,3 @@
 -r requirements.txt
 pytest>=8
 httpx2           # FastAPI TestClient
-uvicorn>=0.30    # local API server

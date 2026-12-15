@@ -6,7 +6,7 @@ Unauthorised requests never reach the tool.
 
 All tools are mocks and all data is synthetic. No LLM, cloud account or paid API is used.
 
-- **Live demo:** LIVE_URL
+- **Live demo:** https://secure-agent-harness-068a.azurewebsites.net (Azure App Service, free tier; the first request after idle can take up to a minute)
 - **Design at scale:** [ARCHITECTURE.md](ARCHITECTURE.md)
 - **Decisions, trade-offs, risks, limitations:** [DECISIONS.md](DECISIONS.md)
 
@@ -101,7 +101,7 @@ else:
 **HTTP API** (any language or agent SDK):
 
 ```bash
-curl -s LIVE_URL/v1/tool-calls -H 'content-type: application/json' \
+curl -s https://secure-agent-harness-068a.azurewebsites.net/v1/tool-calls -H 'content-type: application/json' \
   -d '{"agent_id": "ops-agent", "tool": "execute_command", "args": {"command": "rm -rf /"}}'
 # {"session_id": "...", "status": "denied", "rule": "arg_not_allowed:command", ...}
 ```
