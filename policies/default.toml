@@ -41,3 +41,10 @@ clearance = "internal"
 tenant = "acme"
 role = "operator"
 clearance = "confidential"
+[roles.auditor]
+tools = ["read_document"]
+
+[agents.auditor-agent]
+tenant = "acme"
+role = "auditor"
+clearance = "confidential"

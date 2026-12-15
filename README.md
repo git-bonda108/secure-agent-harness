@@ -85,6 +85,7 @@ Defined in [`policies/default.toml`](policies/default.toml):
 |---|---|---|---|---|
 | `analyst-agent` | analyst | internal | `read_document`, `search_database` | none |
 | `ops-agent` | operator | confidential | all five | recipients, commands and services are allowlisted |
+| `auditor-agent` | auditor | confidential | `read_document` | none |
 
 ## Integrating an agent
 

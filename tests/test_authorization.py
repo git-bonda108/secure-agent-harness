@@ -144,3 +144,13 @@ def test_malformed_policy_is_rejected_at_load(tmp_path):
     )
     with pytest.raises(PolicyError, match="unknown role"):
         Policy.load(bad)
+
+
+def test_clearance_and_tool_grants_are_independent(harness, spies):
+    """The auditor is cleared for confidential data but holds one tool."""
+    auditor = harness.session("auditor-agent")
+
+    assert auditor.call("read_document", doc_id="D-003").ok
+    denied = auditor.call("search_database", table="customers")
+    assert (denied.status, denied.rule) == ("denied", "tool_not_permitted")
+    assert spies["search_database"].calls == []
